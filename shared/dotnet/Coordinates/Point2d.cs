@@ -18,10 +18,10 @@ public static class Point2dExtensions
     {
         return direction switch
         {
-            Direction.Up or Direction.North => new Point2d(current.X, current.Y - distance),
-            Direction.Down or Direction.South => new Point2d(current.X, current.Y + distance),
-            Direction.Left or Direction.West => new Point2d(current.X - distance, current.Y),
-            Direction.Right or Direction.East => new Point2d(current.X + distance, current.Y),
+            Direction.Up or Direction.North => current with { Y = current.Y - distance },
+            Direction.Down or Direction.South => current with { Y = current.Y + distance },
+            Direction.Left or Direction.West => current with { X = current.X - distance },
+            Direction.Right or Direction.East => current with { X = current.X + distance },
             _ => throw new ArgumentOutOfRangeException(nameof(direction), direction, "invalid direction")
         };
     }

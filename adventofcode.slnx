@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/2015/">
+    <Project Path="2015/aoc2015.csproj" />
+  </Folder>
   <Folder Name="/2020/">
     <Project Path="2020/aoc2020.csproj" />
   </Folder>
