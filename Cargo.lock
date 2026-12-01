@@ -10,6 +10,7 @@ dependencies = [
  "advent_of_code_2018",
  "advent_of_code_2019",
  "advent_of_code_2025",
+ "advent_of_code_2026",
  "aoc_helpers",
  "env_logger",
  "log",
@@ -52,6 +53,15 @@ dependencies = [
  "env_logger",
  "log",
  "z3",
+]
+
+[[package]]
+name = "advent_of_code_2026"
+version = "0.1.0"
+dependencies = [
+ "aoc_helpers",
+ "env_logger",
+ "log",
 ]
 
 [[package]]
