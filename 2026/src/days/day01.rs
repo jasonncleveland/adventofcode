@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 use std::time::Instant;
 
-use log::debug;
 use aoc_helpers::io::parse_int_list;
+use log::debug;
 
 pub fn solve(file_contents: &str) -> (String, String) {
     let parse_timer = Instant::now();

@@ -1,9 +1,9 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::time::Instant;
 
-use log::debug;
 use aoc_helpers::io::parse_char_grid;
 use aoc_helpers::point2d::Point2d;
+use log::{debug, trace};
 
 pub fn solve(file_contents: &str) -> (String, String) {
     let parse_timer = Instant::now();
@@ -46,24 +46,28 @@ fn solve_part_1(input: &HashMap<Point2d, char>) -> i64 {
 fn solve_part_2(input: &HashMap<Point2d, char>) -> i64 {
     let mut total = 0;
 
-    let length = input.len().isqrt() as i64;
-    for (location, value) in input {
-        if *value == '#' {
-            for i in 1..length {
-                for x in 1..=i {
-                    let y = i - x;
-                    let north = Point2d::new(location.x, location.y);
-                    let east = Point2d::new(north.x + x, north.y + y);
-                    let south = Point2d::new(east.x - y, east.y + x);
-                    let west = Point2d::new(south.x - x, south.y - y);
+    let trees: HashSet<Point2d> = input.keys().filter(|x| input.get(x) == Some(&'#')).copied().collect();
 
-                    if input.get(&north) == Some(&'#')
-                        && input.get(&east) == Some(&'#')
-                        && input.get(&south) == Some(&'#')
-                        && input.get(&west) == Some(&'#')
-                    {
-                        total += 1;
-                    }
+    for north in &trees {
+        trace!("Choosing {} as north square", north);
+        for east in &trees {
+            if north == east || east.x <= north.x || east.y < north.y {
+                // Ignore the same tree and any that are to the left of the start point
+                continue;
+            }
+            trace!("Choosing {} as east square", east);
+
+            let dx = east.x - north.x;
+            let dy = east.y - north.y;
+            trace!("Delta: ({}, {})", dx, dy);
+            let south = Point2d::new(east.x - dy, east.y + dx);
+            trace!("Choosing {} as south square: {:?}", south, trees.contains(&south));
+            if trees.contains(&south) {
+                let west = Point2d::new(south.x - dx, south.y - dy);
+                trace!("Choosing {} as west square: {:?}", west, trees.contains(&west));
+                if trees.contains(&west) {
+                    trace!("Found potential square with points {}, {}, {}, {}", north, east, south, west);
+                    total += 1;
                 }
             }
         }
@@ -133,7 +137,6 @@ mod tests {
         ];
 
         for (input, expected) in data {
-            println!("{}", input);
             let input = parse_char_grid(input);
             assert_eq!(solve_part_1(&input), expected);
         }
