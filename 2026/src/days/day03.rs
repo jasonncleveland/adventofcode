@@ -49,24 +49,24 @@ fn solve_part_2(input: &HashMap<Point2d, char>) -> i64 {
     let trees: HashSet<Point2d> = input.keys().filter(|x| input.get(x) == Some(&'#')).copied().collect();
 
     for north in &trees {
-        trace!("Choosing {} as north square", north);
+        trace!("Choosing {north} as north square");
         for east in &trees {
             if north == east || east.x <= north.x || east.y < north.y {
                 // Ignore the same tree and any that are to the left of the start point
                 continue;
             }
-            trace!("Choosing {} as east square", east);
+            trace!("Choosing {east} as east square");
 
             let dx = east.x - north.x;
             let dy = east.y - north.y;
-            trace!("Delta: ({}, {})", dx, dy);
+            trace!("Delta: ({dx}, {dy})");
             let south = Point2d::new(east.x - dy, east.y + dx);
-            trace!("Choosing {} as south square: {:?}", south, trees.contains(&south));
+            trace!("Choosing {south} as south square");
             if trees.contains(&south) {
                 let west = Point2d::new(south.x - dx, south.y - dy);
-                trace!("Choosing {} as west square: {:?}", west, trees.contains(&west));
+                trace!("Choosing {west} as west square");
                 if trees.contains(&west) {
-                    trace!("Found potential square with points {}, {}, {}, {}", north, east, south, west);
+                    trace!("Found potential square with points {north}, {east}, {south}, {west}");
                     total += 1;
                 }
             }

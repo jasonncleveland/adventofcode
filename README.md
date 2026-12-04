@@ -88,6 +88,9 @@ cargo clippy
 
 # Fix linter problems
 cargo clippy --fix
+
+# Pedantic linter
+cargo clippy --all-features --all-targets -- -Wclippy::pedantic -Wclippy::nursery
 ```
 
 Create flamegraph

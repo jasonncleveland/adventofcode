@@ -45,6 +45,12 @@ pub fn parse_int_list(file_contents: &str, separator: char) -> Vec<i64> {
 
 #[inline]
 #[must_use]
+pub fn parse_string_list(file_contents: &str) -> Vec<&str> {
+    file_contents.lines().collect()
+}
+
+#[inline]
+#[must_use]
 pub fn parse_char_list(file_contents: &str) -> Vec<char> {
     file_contents.chars().collect()
 }
