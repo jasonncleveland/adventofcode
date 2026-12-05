@@ -19,50 +19,26 @@ pub fn solve(file_contents: &str) -> (String, String) {
     (part1.to_string(), part2.to_string())
 }
 
-fn parse_input(file_contents: &str) -> Vec<Instruction> {
-    let mut instructions: Vec<Instruction> = Vec::new();
+fn parse_input(file_contents: &str) -> Vec<Button> {
+    let mut instructions: Vec<Button> = Vec::new();
     for operation in file_contents.trim_start_matches('[').trim_end_matches(']').split("] [") {
         if operation.contains("->")
             && let Some((left, right)) = operation.split_once("->")
-            && let Ok(first) = left.parse::<i64>()
-            && let Ok(second) = right.parse::<i64>() {
-            instructions.push(Instruction {
-                operation: Operation::Replace,
-                first: Some(first),
-                second: Some(second),
-            });
+            && let Ok(old) = left.parse::<i64>()
+            && let Ok(new) = right.parse::<i64>() {
+            instructions.push(Button::Replace(old, new));
         } else if operation.starts_with('/')
-            && let Ok(first) = operation.trim_start_matches('/').parse::<i64>() {
-            instructions.push(Instruction {
-                operation: Operation::Divide,
-                first: Some(first),
-                second: None,
-            });
+            && let Ok(value) = operation.trim_start_matches('/').parse::<i64>() {
+            instructions.push(Button::Divide(value));
         } else if operation.starts_with('*')
-            && let Ok(first) = operation.trim_start_matches('*').parse::<i64>() {
-            instructions.push(Instruction {
-                operation: Operation::Multiply,
-                first: Some(first),
-                second: None,
-            });
+            && let Ok(value) = operation.trim_start_matches('*').parse::<i64>() {
+            instructions.push(Button::Multiply(value));
         } else if operation == "oct" {
-            instructions.push(Instruction {
-                operation: Operation::Octal,
-                first: None,
-                second: None,
-            });
+            instructions.push(Button::Octal);
         } else if operation == "bksp" {
-            instructions.push(Instruction {
-                operation: Operation::Backspace,
-                first: None,
-                second: None,
-            });
-        } else if let Ok(first) = operation.trim_start_matches('*').parse::<i64>() {
-            instructions.push(Instruction {
-                operation: Operation::Append,
-                first: Some(first),
-                second: None,
-            });
+            instructions.push(Button::Backspace);
+        } else if let Ok(value) = operation.parse::<i64>() {
+            instructions.push(Button::Append(value));
         } else {
             unreachable!("should never reach here");
         }
@@ -70,13 +46,13 @@ fn parse_input(file_contents: &str) -> Vec<Instruction> {
     instructions
 }
 
-fn solve_part_1(input: &[Instruction]) -> i64 {
+fn solve_part_1(input: &[Button]) -> i64 {
     let mut unique_numbers: HashSet<i64> = HashSet::new();
     press_buttons_rec(input, 0, 0, &mut unique_numbers);
     unique_numbers.iter().sum::<i64>()
 }
 
-fn solve_part_2(input: &[Instruction]) -> i64 {
+fn solve_part_2(input: &[Button]) -> i64 {
     let mut queue: VecDeque<i64> = VecDeque::new();
     let mut visited: HashSet<i64> = HashSet::new();
 
@@ -85,7 +61,7 @@ fn solve_part_2(input: &[Instruction]) -> i64 {
 
     while let Some(display_value) = queue.pop_front() {
         for instruction in input {
-            let result = process_instruction(instruction, display_value);
+            let result = press_button(instruction, display_value);
             if result < 10_000 && !visited.contains(&result) {
                 visited.insert(result);
                 queue.push_back(result);
@@ -96,64 +72,56 @@ fn solve_part_2(input: &[Instruction]) -> i64 {
     visited.iter().sum::<i64>()
 }
 
-fn press_buttons_rec(instructions: &[Instruction], display: i64, depth: i64, unique_numbers: &mut HashSet<i64>) {
+fn press_buttons_rec(instructions: &[Button], display: i64, depth: i64, unique_numbers: &mut HashSet<i64>) {
     if depth == 3 {
         unique_numbers.insert(display);
         return;
     }
 
     for instruction in instructions {
-        let result = process_instruction(instruction, display);
+        let result = press_button(instruction, display);
         press_buttons_rec(instructions, result, depth + 1, unique_numbers);
     }
 }
 
-fn process_instruction(instruction: &Instruction, display: i64) -> i64 {
+fn press_button(instruction: &Button, display: i64) -> i64 {
     trace!("Executing instruction: {instruction:?}");
-    match instruction.operation {
-        Operation::Append => {
-            if let Some(first) = instruction.first {
-                trace!("Appending {first} to {display}");
-                return display * 10 + first;
-            }
+    match instruction {
+        Button::Append(value) => {
+            trace!("Appending {value} to {display}");
+            display * 10 + value
         },
-        Operation::Multiply => {
-            if let Some(first) = instruction.first {
-                trace!("Multiplying {display} by {first} -> {}", display * first);
-                return display * first;
-            }
+        Button::Multiply(value) => {
+            trace!("Multiplying {display} by {value} -> {}", display * value);
+            display * value
         },
-        Operation::Divide => {
-            if let Some(first) = instruction.first {
-                trace!("Dividing {display} by {first} -> {}", display / first);
-                return display / first;
-            }
+        Button::Divide(value) => {
+            trace!("Dividing {display} by {value} -> {}", display / value);
+            display / value
         },
-        Operation::Replace => {
-            if let Some(first) = instruction.first && let Some(second) = instruction.second {
-                trace!("Replacing {first} with {second} in {display}");
-                let mut power = 1;
-                let mut output = 0;
-                let mut result = display;
-                loop {
-                    let quotient = result / 10;
-                    let remainder = result % 10;
-                    trace!("{result} / 10 = {quotient} r {remainder}");
-                    if remainder == first {
-                        output += second * power;
-                    } else {
-                        output += remainder * power;
-                    }
-                    result /= 10;
-                    power *= 10;
-                    if power > display {
-                        break;
-                    }
+        Button::Replace(old, new) => {
+            trace!("Replacing {old} with {new} in {display}");
+            let mut power = 1;
+            let mut output = 0;
+            let mut result = display;
+            loop {
+                let quotient = result / 10;
+                let remainder = result % 10;
+                trace!("{result} / 10 = {quotient} r {remainder}");
+                if remainder == *old {
+                    output += new * power;
+                } else {
+                    output += remainder * power;
                 }
-                return output;
+                result /= 10;
+                power *= 10;
+                if power > display {
+                    break;
+                }
             }
+            output
         },
-        Operation::Octal => {
+        Button::Octal => {
             trace!("Converting {display} to octal");
             let mut power = 1;
             let mut output = 0;
@@ -166,29 +134,21 @@ fn process_instruction(instruction: &Instruction, display: i64) -> i64 {
                 output += remainder * power;
                 power *= 10;
             }
-            return output;
+            output
         },
-        Operation::Backspace => {
+        Button::Backspace => {
             trace!("Removing the last digit from {display}");
-            return display / 10;
+            display / 10
         },
     }
-    unreachable!("should never reach here");
 }
 
-#[derive(Clone, Debug)]
-struct Instruction {
-    operation: Operation,
-    first: Option<i64>,
-    second: Option<i64>,
-}
-
-#[derive(Clone, Debug)]
-enum Operation {
-    Append,
-    Multiply,
-    Divide,
-    Replace,
+#[derive(Debug)]
+enum Button {
+    Append(i64),
+    Multiply(i64),
+    Divide(i64),
+    Replace(i64, i64),
     Octal,
     Backspace,
 }
@@ -198,24 +158,24 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_process_instruction() {
-        let data: [(Instruction, i64, i64); 12] = [
-            (Instruction { operation: Operation::Append, first: Some(3), second: None }, 0, 3),
-            (Instruction { operation: Operation::Append, first: Some(3), second: None }, 3, 33),
-            (Instruction { operation: Operation::Multiply, first: Some(11), second: None }, 0, 0),
-            (Instruction { operation: Operation::Multiply, first: Some(11), second: None }, 123, 1353),
-            (Instruction { operation: Operation::Divide, first: Some(7), second: None }, 118, 16),
-            (Instruction { operation: Operation::Divide, first: Some(7), second: None }, 16, 2),
-            (Instruction { operation: Operation::Replace, first: Some(1), second: Some(8) }, 101, 808),
-            (Instruction { operation: Operation::Replace, first: Some(0), second: Some(8) }, 0, 8),
-            (Instruction { operation: Operation::Replace, first: Some(1), second: Some(9) }, 81, 89),
-            (Instruction { operation: Operation::Octal, first: None, second: None }, 123, 173),
-            (Instruction { operation: Operation::Backspace, first: None, second: None }, 26, 2),
-            (Instruction { operation: Operation::Backspace, first: None, second: None }, 2, 0),
+    fn test_press_button() {
+        let data: [(Button, i64, i64); 12] = [
+            (Button::Append(3), 0, 3),
+            (Button::Append(3), 3, 33),
+            (Button::Multiply(11), 0, 0),
+            (Button::Multiply(11), 123, 1353),
+            (Button::Divide(7), 118, 16),
+            (Button::Divide(7), 16, 2),
+            (Button::Replace(1, 8), 101, 808),
+            (Button::Replace(0, 8), 0, 8),
+            (Button::Replace(1, 9), 81, 89),
+            (Button::Octal, 123, 173),
+            (Button::Backspace, 26, 2),
+            (Button::Backspace, 2, 0),
         ];
 
         for (instruction, display, expected) in data {
-            assert_eq!(process_instruction(&instruction, display), expected);
+            assert_eq!(press_button(&instruction, display), expected);
         }
     }
 
