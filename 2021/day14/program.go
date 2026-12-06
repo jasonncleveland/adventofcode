@@ -9,6 +9,9 @@ import (
 	"advent-of-code-2021/utils"
 )
 
+var cacheHits int = 0
+var cacheMisses int = 0
+
 func Run(fileName string) {
 	var start time.Time = time.Now()
 	lines := utils.ReadFileLines(fileName)
@@ -26,6 +29,9 @@ func Run(fileName string) {
 func Part1(lines [][]byte) int64 {
 	template, rules := ParseInput(lines)
 
+	cacheHits = 0
+	cacheMisses = 0
+
 	cache := map[string]map[byte]int64{}
 	occurences := map[byte]int64{}
 	for index := 1; index < len(template); index++ {
@@ -35,6 +41,7 @@ func Part1(lines [][]byte) int64 {
 			occurences[key] += value
 		}
 	}
+	fmt.Printf("Cache hits: %d, misses: %d\n", cacheHits, cacheMisses)
 
 	for index := range len(template) {
 		occurences[template[index]]++
@@ -56,6 +63,9 @@ func Part1(lines [][]byte) int64 {
 func Part2(lines [][]byte) int64 {
 	template, rules := ParseInput(lines)
 
+	cacheHits = 0
+	cacheMisses = 0
+
 	cache := map[string]map[byte]int64{}
 	occurences := map[byte]int64{}
 	for index := 1; index < len(template); index++ {
@@ -65,11 +75,11 @@ func Part2(lines [][]byte) int64 {
 			occurences[key] += value
 		}
 	}
+	fmt.Printf("Cache hits: %d, misses: %d\n", cacheHits, cacheMisses)
 
 	for index := range len(template) {
 		occurences[template[index]]++
 	}
-
 	var max int64 = math.MinInt64
 	var min int64 = math.MaxInt64
 	for _, count := range occurences {
@@ -90,8 +100,10 @@ func GeneratePolymerRec(rules map[string]byte, pair []byte, step int, cache map[
 
 	cacheKey := fmt.Sprintf("%s-%d", pair, step)
 	if cache[cacheKey] != nil {
+		cacheHits++
 		return cache[cacheKey]
 	}
+	cacheMisses++
 
 	next := rules[string(pair)]
 	left := GeneratePolymerRec(rules, []byte{pair[0], next}, step-1, cache)

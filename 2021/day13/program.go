@@ -38,17 +38,17 @@ func Part2(lines [][]byte) string {
 	var uniqueCoordinates map[utils.Point2D]bool = GetUniqueCoordinates(coordinates, instructions)
 
 	// Calculate the boundaries of the output text
-	var maxX, maxY int64
+	var max_x, max_y int64
 	for coordinate := range uniqueCoordinates {
-		if coordinate.X > maxX {
-			maxX = coordinate.X
+		if coordinate.X > max_x {
+			max_x = coordinate.X
 		}
-		if coordinate.Y > maxY {
-			maxY = coordinate.Y
+		if coordinate.Y > max_y {
+			max_y = coordinate.Y
 		}
 	}
-	width := maxX + 1
-	height := maxY + 1
+	width := max_x + 1
+	height := max_y + 1
 
 	// Build the output text string
 	var stringBuilder strings.Builder

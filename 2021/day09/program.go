@@ -41,12 +41,12 @@ func Part1(lines [][]byte) int64 {
 func Part2(lines [][]byte) int64 {
 	grid := utils.ParseIntGrid(lines)
 
-	visited := make(map[coordinate]bool)
+	visited := make(map[utils.Coordinate]bool)
 
 	var basinSizes []int64
 	for row := range grid {
 		for column := range grid[row] {
-			position := coordinate{row, column}
+			position := utils.Coordinate{Row: row, Column: column}
 			if grid[row][column] != 9 && !visited[position] {
 				basinSizes = append(basinSizes, FindBasin(grid, position, visited))
 			}
@@ -59,28 +59,24 @@ func Part2(lines [][]byte) int64 {
 	return basinSizes[0] * basinSizes[1] * basinSizes[2]
 }
 
-func IsValid(grid [][]int64, row int, column int) bool {
-	return row >= 0 && row < len(grid) && column >= 0 && column < len(grid[row])
-}
-
-func IsLowPoint(grid [][]int64, row int, column int) bool {
+func IsLowPoint(grid utils.IntGrid, row int, column int) bool {
 	var min int64 = math.MaxInt64
-	if IsValid(grid, row, column-1) && grid[row][column-1] < min {
+	if grid.IsValid(row, column-1) && grid[row][column-1] < min {
 		min = grid[row][column-1]
 	}
-	if IsValid(grid, row, column+1) && grid[row][column+1] < min {
+	if grid.IsValid(row, column+1) && grid[row][column+1] < min {
 		min = grid[row][column+1]
 	}
-	if IsValid(grid, row-1, column) && grid[row-1][column] < min {
+	if grid.IsValid(row-1, column) && grid[row-1][column] < min {
 		min = grid[row-1][column]
 	}
-	if IsValid(grid, row+1, column) && grid[row+1][column] < min {
+	if grid.IsValid(row+1, column) && grid[row+1][column] < min {
 		min = grid[row+1][column]
 	}
 	return grid[row][column] < min
 }
 
-func FindBasin(grid [][]int64, position coordinate, visited map[coordinate]bool) int64 {
+func FindBasin(grid utils.IntGrid, position utils.Coordinate, visited map[utils.Coordinate]bool) int64 {
 	queue := list.New()
 
 	queue.PushBack(position)
@@ -88,35 +84,30 @@ func FindBasin(grid [][]int64, position coordinate, visited map[coordinate]bool)
 
 	total := int64(0)
 	for queue.Len() > 0 {
-		point := queue.Front().Value.(coordinate)
+		point := queue.Front().Value.(utils.Coordinate)
 		queue.Remove(queue.Front())
 
-		row := point.row
-		column := point.column
+		row := point.Row
+		column := point.Column
 		total += 1
 
-		if !visited[coordinate{row, column - 1}] && IsValid(grid, row, column-1) && grid[row][column-1] != 9 {
-			visited[coordinate{row, column - 1}] = true
-			queue.PushBack(coordinate{row, column - 1})
+		if !visited[utils.Coordinate{Row: row, Column: column - 1}] && grid.IsValid(row, column-1) && grid[row][column-1] != 9 {
+			visited[utils.Coordinate{Row: row, Column: column - 1}] = true
+			queue.PushBack(utils.Coordinate{Row: row, Column: column - 1})
 		}
-		if !visited[coordinate{row, column + 1}] && IsValid(grid, row, column+1) && grid[row][column+1] != 9 {
-			visited[coordinate{row, column + 1}] = true
-			queue.PushBack(coordinate{row, column + 1})
+		if !visited[utils.Coordinate{Row: row, Column: column + 1}] && grid.IsValid(row, column+1) && grid[row][column+1] != 9 {
+			visited[utils.Coordinate{Row: row, Column: column + 1}] = true
+			queue.PushBack(utils.Coordinate{Row: row, Column: column + 1})
 		}
-		if !visited[coordinate{row - 1, column}] && IsValid(grid, row-1, column) && grid[row-1][column] != 9 {
-			visited[coordinate{row - 1, column}] = true
-			queue.PushBack(coordinate{row - 1, column})
+		if !visited[utils.Coordinate{Row: row - 1, Column: column}] && grid.IsValid(row-1, column) && grid[row-1][column] != 9 {
+			visited[utils.Coordinate{Row: row - 1, Column: column}] = true
+			queue.PushBack(utils.Coordinate{Row: row - 1, Column: column})
 		}
-		if !visited[coordinate{row + 1, column}] && IsValid(grid, row+1, column) && grid[row+1][column] != 9 {
-			visited[coordinate{row + 1, column}] = true
-			queue.PushBack(coordinate{row + 1, column})
+		if !visited[utils.Coordinate{Row: row + 1, Column: column}] && grid.IsValid(row+1, column) && grid[row+1][column] != 9 {
+			visited[utils.Coordinate{Row: row + 1, Column: column}] = true
+			queue.PushBack(utils.Coordinate{Row: row + 1, Column: column})
 		}
 	}
 
 	return total
-}
-
-type coordinate struct {
-	row    int
-	column int
 }

@@ -24,8 +24,12 @@ import (
 	"advent-of-code-2021/day16"
 	"advent-of-code-2021/day17"
 	"advent-of-code-2021/day18"
+
+	// "advent-of-code-2021/day19"
 	"advent-of-code-2021/day20"
 	"advent-of-code-2021/day21"
+	"advent-of-code-2021/day22"
+	"advent-of-code-2021/day23"
 )
 
 func main() {
@@ -115,6 +119,10 @@ func main() {
 		fmt.Println("Day 18")
 		day18.Run(filepath.Join("day18", fileName))
 	}
+	// if runAllDays || dayToRun == "day19" {
+	// 	fmt.Println("Day 19")
+	// 	day19.Run(filepath.Join("day19", fileName))
+	// }
 	if runAllDays || dayToRun == "day20" {
 		fmt.Println("Day 20")
 		day20.Run(filepath.Join("day20", fileName))
@@ -122,6 +130,14 @@ func main() {
 	if runAllDays || dayToRun == "day21" {
 		fmt.Println("Day 21")
 		day21.Run(filepath.Join("day21", fileName))
+	}
+	if runAllDays || dayToRun == "day22" {
+		fmt.Println("Day 22")
+		day22.Run(filepath.Join("day22", fileName))
+	}
+	if runAllDays || dayToRun == "day23" {
+		fmt.Println("Day 23")
+		day23.Run(filepath.Join("day23", fileName))
 	}
 
 	fmt.Printf("Total: %s\n", time.Since(start))
