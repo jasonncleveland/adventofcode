@@ -19,4 +19,5 @@ main
 session
 
 # Ignore input text files
-input
+inputs/
+*.txt
