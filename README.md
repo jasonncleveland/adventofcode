@@ -88,8 +88,16 @@ cargo clippy
 
 # Fix linter problems
 cargo clippy --fix
+# Check pedantic lints
+cargo clippy -- -Wclippy::pedantic
+# Check nursery lints
+cargo clippy -- -Wclippy::nursery
+# Check restriction lints
+cargo clippy -- -Wclippy::restriction
+# Lint Cargo.toml file
+cargo clippy -- -Wclippy::cargo
 
-# Pedantic linter
+# Pedantic linter combined
 cargo clippy --all-features --all-targets -- -Wclippy::pedantic -Wclippy::nursery
 ```
 
