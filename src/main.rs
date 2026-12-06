@@ -80,7 +80,8 @@ fn run_single_day(year: u16, day: u8) {
             let solve_timer = Instant::now();
             let (part1, part2) = solve(&file_contents);
             info!(
-                "Day {:02}: ({}, {}) ({:?})",
+                "{:04} Day {:02}: ({}, {}) ({:?})",
+                year,
                 day,
                 part1,
                 part2,
