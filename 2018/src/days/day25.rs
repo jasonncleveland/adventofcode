@@ -32,7 +32,7 @@ fn parse_input(file_contents: &str) -> Vec<Point4d> {
 }
 
 fn solve_part_1(input: &[Point4d]) -> i64 {
-    let mut graph: HashMap<Point4d, Node<Point4d>> = HashMap::new();
+    let mut graph: HashMap<Point4d, Node<Point4d, Point4d>> = HashMap::new();
     for coordinate in input {
         let mut edges: Vec<Edge<Point4d>> = Vec::new();
         trace!("Checking coordinate: {}", coordinate);
@@ -51,7 +51,7 @@ fn solve_part_1(input: &[Point4d]) -> i64 {
                 edges.push(Edge::new(*other, manhattan_distance));
             }
         }
-        graph.insert(*coordinate, Node::new(edges));
+        graph.insert(*coordinate, Node::new(*coordinate, edges));
     }
 
     let mut total = 0;

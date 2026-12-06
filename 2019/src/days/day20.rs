@@ -171,8 +171,8 @@ fn parse_input(file_contents: &str) -> MazeInfo {
 fn convert_to_graph(
     grid: &HashMap<Point2d, char>,
     portal_entrances: &HashMap<String, Vec<Point2d>>,
-) -> HashMap<Point2d, Node<Point2d>> {
-    let mut graph: HashMap<Point2d, Node<Point2d>> = HashMap::new();
+) -> HashMap<Point2d, Node<Point2d, Point2d>> {
+    let mut graph: HashMap<Point2d, Node<Point2d, Point2d>> = HashMap::new();
 
     let entrances = portal_entrances
         .iter()
@@ -214,7 +214,7 @@ fn convert_to_graph(
             }
         }
 
-        graph.insert(entrance, Node::new(reachable_nodes));
+        graph.insert(entrance, Node::new(entrance, reachable_nodes));
     }
     graph
 }
@@ -366,7 +366,7 @@ struct Dimensions {
 
 #[derive(Debug)]
 struct MazeInfo {
-    graph: HashMap<Point2d, Node<Point2d>>,
+    graph: HashMap<Point2d, Node<Point2d, Point2d>>,
     portals: HashMap<Point2d, Point2d>,
     dimensions: Dimensions,
     start: Point2d,

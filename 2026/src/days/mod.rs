@@ -3,10 +3,11 @@ mod day02;
 mod day03;
 mod day04;
 mod day05;
+mod day06;
 
 use aoc_helpers::solve::SolveFunction;
 
-pub const MAX_DAY: u8 = 5;
+pub const MAX_DAY: u8 = 6;
 
 /// Returns the solve function for a given day
 ///
@@ -20,6 +21,7 @@ pub fn get_solve_module(day: u8) -> Result<SolveFunction, String> {
         3 => Ok(day03::solve),
         4 => Ok(day04::solve),
         5 => Ok(day05::solve),
+        6 => Ok(day06::solve),
         other => Err(format!("Invalid day provided: {other}")),
     }
 }

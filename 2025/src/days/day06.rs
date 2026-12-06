@@ -105,6 +105,7 @@ fn solve_part_1(input: &Vec<ArithmeticBlock>) -> i64 {
 
     total
 }
+
 fn solve_part_2(input: &Vec<ArithmeticBlock>) -> i64 {
     let mut total = 0;
 

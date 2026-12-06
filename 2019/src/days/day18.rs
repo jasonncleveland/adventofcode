@@ -23,8 +23,8 @@ pub fn solve(file_contents: &str) -> (String, String) {
     (part1.to_string(), part2.to_string())
 }
 
-fn convert_to_graph(grid: &HashMap<Point2d, char>) -> HashMap<char, Node<char>> {
-    let mut graph: HashMap<char, Node<char>> = HashMap::new();
+fn convert_to_graph(grid: &HashMap<Point2d, char>) -> HashMap<char, Node<char, char>> {
+    let mut graph: HashMap<char, Node<char, char>> = HashMap::new();
     let nodes: Vec<(&Point2d, &char)> = grid
         .iter()
         .filter(|(_, v)| **v != '#' && **v != '.')
@@ -66,13 +66,13 @@ fn convert_to_graph(grid: &HashMap<Point2d, char>) -> HashMap<char, Node<char>> 
             }
         }
 
-        graph.insert(name, Node::new(reachable_nodes));
+        graph.insert(name, Node::new(name, reachable_nodes));
     }
     graph
 }
 
 fn find_reachable_nodes(
-    graph: &HashMap<char, Node<char>>,
+    graph: &HashMap<char, Node<char, char>>,
     start: char,
     keys: &Vec<char>,
 ) -> Vec<Edge<char>> {
