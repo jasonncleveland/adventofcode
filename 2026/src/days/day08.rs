@@ -69,15 +69,13 @@ fn solve_part_2(input: &Parameters) -> String {
     // Build the necessary password size to contain the final block
     let password = generate_password(&input.seed, iteration * 2);
 
-    // Generate the final block containing the password
-    let mut final_block: Vec<char> = Vec::with_capacity(iteration);
-    for i in 0..iteration {
-        final_block.push(password[iteration + i]);
-    }
-    final_block.reverse();
+    // Calculate where the final password is located
+    // The final block is the reverse so we need to start from the right side minus the offset
+    let end_index = iteration * 2 - offset_start_index;
+    let start_index = end_index - length;
 
-    if let Some(completed_password) = final_block.get(offset_start_index..offset_start_index + length) {
-        return completed_password.iter().collect();
+    if let Some(completed_password) = password.get(start_index..end_index) {
+        return completed_password.iter().rev().collect();
     }
 
     unreachable!();
@@ -89,11 +87,12 @@ fn generate_password(seed: &str, length: usize) -> Vec<char> {
 
     let mut iteration = 1;
     while password.len() < length {
-        for i in (iteration - 1..iteration * 2 - 1).rev() {
-            if let Some(c) = password.get(i) {
-                password.push(*c);
-            }
-        }
+        // Bulk copy the range, then reverse the appended tail in place
+        let from = iteration - 1;
+        let to = iteration * 2 - 1;
+        let start = password.len();
+        password.extend_from_within(from..to);
+        password[start..].reverse();
 
         iteration += 1;
     }
